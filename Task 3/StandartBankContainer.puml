@@ -1,0 +1,79 @@
+@startuml
+title Standart Bank Container Diagram
+
+top to bottom direction
+
+!include <C4/C4_Component>
+
+Person(client, "Клиент интернет-банка", "Клиент использующий интернет-банк")
+Person(newClient, "Новый клиент", "Клиент использующий сайт")
+Person(managerDeposit, "Менеджер бэк-офиса", "Сотрудник отдела депозитов")
+Person(managerCredit, "Менеджер бэк-офиса", "Сотрудник отдела кредитования")
+Person(callCenterManager, "Сотрудник кол-центра", "Сотрудник кол центра")
+Container(site, "Сайт", "PHP+React.js", "Сайт для отображения маркетинговой информации")
+  
+
+
+Container_Boundary(AbsPlatform, "Платформа АБС"){
+  Container(absSystem, "АБС", "Delphi", "Автоматизированная банковская система")
+  ContainerDb(absDb, "АБС DB", "Oracle", "DB для работы с АБС")
+  Rel(absSystem, absDb, "Чтение\Запись данных", "SQL")
+}
+
+Container_Boundary(internetBankSystem, "Система интернет-банка"){
+  Container(internetBank, "Интернет-банк", "ASP.NET MVC 4.5", "Интерфейс с возможностью оформления счетов и депозитов")
+  ContainerDb(internetBankDb, "Интернет-банк DB", "MS SQL", "DB для работы интернет банка")
+  Rel(internetBank, internetBankDb, "Чтение\Запись данных", "SQL")
+}
+
+Container_Boundary(notificationSystem, "Система отправки почтовых уведомлений"){
+  Container(notificationApi, "API почтовых уведомлений", ".net", "Интерфейс с возможностью оформления счетов и депозитов")
+  ContainerDb(notificationDb, "DB почтовых уведомлений", "PostgreSQL", "DB для управления почтовыми уведомлениями")
+  Rel(notificationApi, notificationDb, "Чтение\Запись данных", "SQL")
+}
+
+Container_Boundary(depositSystem, "Сервис для работы с депозитами"){
+  Container(depositApi, "API для работы с депозитами", ".net", "API для управления датчиками")
+  ContainerDb(depositDb, "DB для работы с депозитами", "PostgreSQL", "DB для хранения информации о датчикам")
+  Rel(depositApi, depositDb, "Чтение\запись данных", "SQL")
+}
+
+Container_Boundary(callCenterSystem, "Система кол-центра"){
+  Container(callCenterInterface, "Интерфейс системы кол-центра", "React.js", "Интерфейс системы кол-центра")
+  Container(callCenterApi, "API для работы кол-центром", "Java", "API для управления датчиками")
+  ContainerDb(callCenterDb, "DB для работы с кол-центром", "PostgreSQL", "DB для хранения информации о датчикам")
+  Rel(callCenterInterface, callCenterApi, "Чтение\запись данных", "SQL")
+  Rel(callCenterApi, callCenterDb, "Чтение\запись данных", "SQL")
+}
+
+System_Ext(telecomOperator, "Телеком-оператор", "Внешний оператор по отправке СМС")
+System_Ext(externalCallCenter, "Система партнёрского кол-центра", " Внешняя система партнёрского кол-центра")
+
+ContainerQueue(messageQueue, "Message Queue", "Kafka", "Брокер сообщений для взаимодействия между сервисами")
+
+Rel(newClient, site, "Ознакомление с депозитами, заявка на открытие депозита", "https/tls")
+
+Rel(callCenterManager, callCenterInterface, "Обработка клиентских заявок", "https")
+Rel(callCenterManager, depositApi, "Заведение заявки на открытие депозита", "https")
+
+Rel(client, internetBank, "Отображение депозитов с персонализированными ставками, оформление депозита", "https/tls")
+
+Rel(depositApi, messageQueue, "Отправка заявки в АБС", "https")
+
+Rel(messageQueue, absSystem, "Отправка заявок", "kafka protocol")
+
+Rel(site, depositApi, "Отправка заявки на депозит")
+Rel(messageQueue, depositApi, "Событие на открытие депозита")
+
+Rel(managerCredit, absSystem, "https", "Загрузка актуальных ставок")
+Rel(managerDeposit, absSystem, "https", "Оформление депозита")
+
+Rel(internetBank, messageQueue, "https", "Отправка заявки на оформление")
+
+Rel(depositApi, telecomOperator, "https", "Отправка смс")
+
+Rel(callCenterApi, externalCallCenter, "https", "Обработка заявок от партнера")
+
+Rel(absSystem, messageQueue, "https", "Уведомление менеджерам бэк офиса")
+Rel(messageQueue, notificationApi, "https", "Уведомление менеджерам бэк офиса")
+@enduml
