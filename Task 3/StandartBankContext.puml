@@ -1,0 +1,32 @@
+@startuml 
+title Warm House Context Diagram
+
+top to bottom direction
+
+!include <C4/C4_Component>
+
+Person(client, "Клиент интернет-банка", "Клиент использующий интернет-банк")
+Person(newClient, "Новый клиент", "Клиент использующий сайт")
+Person(managerDeposit, "Менеджер бэк-офиса", "Сотрудник отдела депозитов")
+Person(managerCredit, "Менеджер бэк-офиса", "Сотрудник отдела кредитования")
+Person(callCenterManager, "Сотрудник кол-центра", "Сотрудник кол центра")
+System(absSystem, "АБС платформа", "Система, где производится учёт операций по счетам и бухгалтерия.")
+System(site, "Сайт", "Сайт банка с маркетинговой информацией.")
+System(internetBank, "Интернет-банк", "Интернет-банк с возможностью открытия счета")
+System(callCenter, "Система кол-центра", "Система для обработки заявок от клиентов с сайта")
+System(innerTelecom, "СМС-шлюз телеком-оператора", "Взаимодействие с телеком-оператором")
+
+System_Ext(telecom, "Телеком-оператор", "Внешний оператор по отправке СМС")
+
+Rel(client, internetBank, "Использует систему интернет-банка")
+Rel(newClient, site, "Использует для ознакомления с депозитами и возможности отсавить заявку на депозит")
+Rel(managerDeposit, absSystem, "Подтверждение условий для открытия депозита")
+Rel(managerCredit, absSystem, "Предоставляет кредитные показатели/риск для определения спецусловий")
+Rel(callCenterManager, absSystem, "Передача заявки в отдел депозитов")
+Rel(internetBank, absSystem, "Открытие счетов и депозитов")
+Rel(site, callCenter, "Регистрация обращения на открытие депозита")
+Rel(callCenterManager, callCenter, "Обработка заявки не открытие депозита")
+Rel(absSystem, innerTelecom, "Передача смс на отправку клиенту")
+Rel(innerTelecom, telecom, "Отправка смс сообщений клиенту")
+
+@enduml
